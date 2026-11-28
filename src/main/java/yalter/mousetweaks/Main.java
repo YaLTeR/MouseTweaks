@@ -29,6 +29,7 @@ public class Main {
     private static double accumulatedScrollDelta = 0;
     private static boolean canDoLMBDrag = false;
     private static boolean canDoRMBDrag = false;
+    private static boolean canDoShiftRMBDrag = false;
     private static boolean rmbTweakLeftOriginalSlot = false;
 
     private static boolean initialized = false;
@@ -60,6 +61,7 @@ public class Main {
         accumulatedScrollDelta = 0;
         canDoLMBDrag = false;
         canDoRMBDrag = false;
+        canDoShiftRMBDrag = false;
         rmbTweakLeftOriginalSlot = false;
 
         if (openScreen != null) {
@@ -114,9 +116,15 @@ public class Main {
             if (stackOnMouse.isEmpty())
                 canDoLMBDrag = true;
         } else if (button == MouseButton.RIGHT) {
-            // We're only interested in the RMB tweak when there's something on the mouse.
-            if (stackOnMouse.isEmpty())
+            // With an empty mouse, Shift+RMB-drag shift-clicks every slot passed over.
+            if (stackOnMouse.isEmpty()) {
+                // Only arm when pressing on a slot (not a screen control), and never on the creative screen, where
+                // quick-moving a hotbar stack deletes it.
+                canDoShiftRMBDrag = config.shiftRmbDragTransfer
+                        && oldSelectedSlot != null
+                        && !(screen instanceof CreativeModeInventoryScreen);
                 return false;
+            }
 
             // Check if the RMB tweak is enabled right away, as otherwise the vanilla RMB dragging mechanic should
             // occur.
@@ -184,10 +192,12 @@ public class Main {
             return false;
 
         // Reset the flags.
-        if (button == MouseButton.LEFT)
+        if (button == MouseButton.LEFT) {
             canDoLMBDrag = false;
-        else if (button == MouseButton.RIGHT)
+        } else if (button == MouseButton.RIGHT) {
             canDoRMBDrag = false;
+            canDoShiftRMBDrag = false;
+        }
 
         return false;
     }
@@ -233,6 +243,16 @@ public class Main {
             return false;
 
         // At this point the mouse has just entered a new, non-ignored slot.
+
+        if (button == MouseButton.RIGHT && canDoShiftRMBDrag && stackOnMouse.isEmpty()) {
+            // Output slots (stonecutter, loom, anvil, ...) never accept their own item, so mayPlace also guards
+            // against outputs that isCraftingOutput doesn't know about.
+            ItemStack slotStack = selectedSlot.getItem();
+            if (!slotStack.isEmpty() && !handler.isCraftingOutput(selectedSlot) && selectedSlot.mayPlace(slotStack)
+                    && (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)))
+                handler.clickSlot(selectedSlot, MouseButton.RIGHT, true);
+            return false;
+        }
 
         if (button == MouseButton.LEFT) {
             if (!canDoLMBDrag)

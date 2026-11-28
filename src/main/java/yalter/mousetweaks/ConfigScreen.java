@@ -66,8 +66,12 @@ public class ConfigScreen extends Screen {
                         .create(this.width / 2 - 155, this.height / 6 + 24 * 4, 310, 20,
                                 Component.literal("Scroll Scaling"), (button, value) -> Main.config.scrollItemScaling = value));
 
-        this.addRenderableWidget(CycleButton.onOffBuilder(Config.debug)
+        this.addRenderableWidget(CycleButton.onOffBuilder(Main.config.shiftRmbDragTransfer)
                 .create(this.width / 2 - 155, this.height / 6 + 24 * 5, 310, 20,
+                        Component.literal("Shift+RMB Drag Transfers Items"), (button, value) -> Main.config.shiftRmbDragTransfer = value));
+
+        this.addRenderableWidget(CycleButton.onOffBuilder(Config.debug)
+                .create(this.width / 2 - 155, this.height / 6 + 24 * 6, 310, 20,
                         Component.literal("Debug Mode"), (button, value) -> Config.debug = value));
 
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
