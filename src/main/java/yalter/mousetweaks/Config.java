@@ -11,6 +11,7 @@ public class Config {
     public boolean lmbTweakWithItem = true;
     public boolean lmbTweakWithoutItem = true;
     public boolean wheelTweak = true;
+    public boolean shiftRmbDragTransfer = false;
     public WheelSearchOrder wheelSearchOrder = WheelSearchOrder.LAST_TO_FIRST;
     public WheelScrollDirection wheelScrollDirection = WheelScrollDirection.NORMAL;
     public ScrollItemScaling scrollItemScaling = ScrollItemScaling.PROPORTIONAL;
@@ -42,6 +43,7 @@ public class Config {
         lmbTweakWithoutItem = parseIntOrDefault(properties.getProperty(Constants.CONFIG_LMB_TWEAK_WITHOUT_ITEM), 1)
                 != 0;
         wheelTweak = parseIntOrDefault(properties.getProperty(Constants.CONFIG_WHEEL_TWEAK), 1) != 0;
+        shiftRmbDragTransfer = parseIntOrDefault(properties.getProperty(Constants.CONFIG_SHIFT_RMB_DRAG_TRANSFER), 0) != 0;
         wheelSearchOrder
                 = WheelSearchOrder.fromId(parseIntOrDefault(properties.getProperty(Constants.CONFIG_WHEEL_SEARCH_ORDER),
                 1));
@@ -75,6 +77,7 @@ public class Config {
             writeBoolean(configWriter, Constants.CONFIG_LMB_TWEAK_WITH_ITEM, lmbTweakWithItem);
             writeBoolean(configWriter, Constants.CONFIG_LMB_TWEAK_WITHOUT_ITEM, lmbTweakWithoutItem);
             writeBoolean(configWriter, Constants.CONFIG_WHEEL_TWEAK, wheelTweak);
+            writeBoolean(configWriter, Constants.CONFIG_SHIFT_RMB_DRAG_TRANSFER, shiftRmbDragTransfer);
             writeString(configWriter, Constants.CONFIG_WHEEL_SEARCH_ORDER, String.valueOf(wheelSearchOrder.ordinal()));
             writeString(configWriter,
                     Constants.CONFIG_WHEEL_SCROLL_DIRECTION,
@@ -105,6 +108,7 @@ public class Config {
         defaultValues.setProperty(Constants.CONFIG_LMB_TWEAK_WITH_ITEM, "1");
         defaultValues.setProperty(Constants.CONFIG_LMB_TWEAK_WITHOUT_ITEM, "1");
         defaultValues.setProperty(Constants.CONFIG_WHEEL_TWEAK, "1");
+        defaultValues.setProperty(Constants.CONFIG_SHIFT_RMB_DRAG_TRANSFER, "0");
         defaultValues.setProperty(Constants.CONFIG_WHEEL_SEARCH_ORDER, "1");
         defaultValues.setProperty(Constants.CONFIG_WHEEL_SCROLL_DIRECTION, "0");
         defaultValues.setProperty(Constants.CONFIG_SCROLL_ITEM_SCALING, "0");
