@@ -41,6 +41,15 @@ public class MouseTweaksClientGameTest implements FabricClientGameTest {
             tests.testWheelTweakWithBundle();
             tests.testCraftingOutputSlot();
             tests.testFurnaceSmeltingPreserved();
+            try {
+                tests.testShiftRmbDragTransfer();
+                tests.testShiftRmbDragTransferNotTriggered();
+                tests.testShiftRmbDragTransferRequiresSlotPress();
+                tests.testShiftRmbDragTransferSkipsOutputSlots();
+                tests.testShiftRmbDragTransferSkipsCreativeScreen();
+            } finally {
+                tests.cleanUpShiftRmbDragTests();
+            }
         }
     }
 
