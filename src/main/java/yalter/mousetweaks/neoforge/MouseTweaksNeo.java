@@ -42,7 +42,7 @@ public class MouseTweaksNeo {
 
         MouseButton button = MouseButton.fromEventButton(event.getButton());
         if (button != null) {
-            if (Main.onMouseClicked(event.getScreen(), event.getMouseX(), event.getMouseY(), button))
+            if (Main.onMouseClicked(event.getScreen(), button))
                 event.setCanceled(true);
         }
     }
@@ -53,7 +53,7 @@ public class MouseTweaksNeo {
 
         MouseButton button = MouseButton.fromEventButton(event.getButton());
         if (button != null) {
-            if (Main.onMouseReleased(event.getScreen(), event.getMouseX(), event.getMouseY(), button))
+            if (Main.onMouseReleased(event.getScreen(), button))
                 event.setCanceled(true);
         }
     }
@@ -66,7 +66,7 @@ public class MouseTweaksNeo {
         Logger.DebugLog("onGuiMouseScrollPost delta = " + event.getScrollDeltaY());
 
         // Post events aren't cancellable, but that's okay.
-        Main.onMouseScrolled(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getScrollDeltaY());
+        Main.onMouseScrolled(event.getScreen(), event.getScrollDeltaY());
     }
 
     @SubscribeEvent
@@ -77,7 +77,7 @@ public class MouseTweaksNeo {
 
         MouseButton button = MouseButton.fromEventButton(event.getMouseButton());
         if (button != null) {
-            if (Main.onMouseDrag(event.getScreen(), event.getMouseX(), event.getMouseY(), button))
+            if (Main.onMouseDrag(event.getScreen(), button))
                 event.setCanceled(true);
         }
     }

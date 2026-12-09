@@ -1,5 +1,6 @@
 package yalter.mousetweaks;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
@@ -11,7 +12,7 @@ public interface IGuiScreenHandler {
 
     List<Slot> getSlots();
 
-    Slot getSlotUnderMouse(double mouseX, double mouseY);
+    SlotWidget getHoveredSlot();
 
     boolean disableRMBDraggingFunctionality();
 

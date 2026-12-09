@@ -15,28 +15,28 @@ public class MouseTweaksFabric implements ClientModInitializer {
             ScreenMouseEvents.allowMouseClick(screen).register((_screen, context) -> {
                 MouseButton button = MouseButton.fromEventButton(context.button());
                 if (button != null)
-                    return !Main.onMouseClicked(screen, context.x(), context.y(), button);
+                    return !Main.onMouseClicked(screen, button);
                 return true;
             });
 
             ScreenMouseEvents.allowMouseDrag(screen).register((_screen, context, dx, dy) -> {
                 MouseButton button = MouseButton.fromEventButton(context.button());
                 if (button != null)
-                    return !Main.onMouseDrag(screen, context.x(), context.y(), button);
+                    return !Main.onMouseDrag(screen, button);
                 return true;
             });
 
             ScreenMouseEvents.allowMouseRelease(screen).register((_screen, context) -> {
                 MouseButton button = MouseButton.fromEventButton(context.button());
                 if (button != null)
-                    return !Main.onMouseReleased(screen, context.x(), context.y(), button);
+                    return !Main.onMouseReleased(screen, button);
                 return true;
             });
 
             ScreenMouseEvents.afterMouseScroll(screen).register((_screen, x, y, horiz, vert, consumed) -> {
                 if (consumed)
                     return false;
-                return Main.onMouseScrolled(screen, x, y, vert);
+                return Main.onMouseScrolled(screen, vert);
             });
         });
     }

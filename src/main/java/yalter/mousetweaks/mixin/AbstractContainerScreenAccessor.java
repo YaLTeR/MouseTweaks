@@ -12,6 +12,9 @@ import java.util.List;
 
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenAccessor {
+    @Invoker("getHoveredSlot")
+    SlotWidget mousetweaks$invokeGetHoveredSlot();
+
     @Accessor("slotGroups")
     List<SlotGroup> mousetweaks$getSlotGroups();
 

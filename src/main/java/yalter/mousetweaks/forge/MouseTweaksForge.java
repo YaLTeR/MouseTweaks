@@ -45,7 +45,7 @@ public class MouseTweaksForge {
 
         MouseButton button = MouseButton.fromEventButton(event.getButton());
         if (button != null) {
-            if (Main.onMouseClicked(event.getScreen(), event.getMouseX(), event.getMouseY(), button))
+            if (Main.onMouseClicked(event.getScreen(), button))
                 return true;
         }
 
@@ -58,7 +58,7 @@ public class MouseTweaksForge {
 
         MouseButton button = MouseButton.fromEventButton(event.getButton());
         if (button != null) {
-            if (Main.onMouseReleased(event.getScreen(), event.getMouseX(), event.getMouseY(), button))
+            if (Main.onMouseReleased(event.getScreen(), button))
                 return true;
         }
 
@@ -73,7 +73,7 @@ public class MouseTweaksForge {
         Logger.DebugLog("onGuiMouseScrollPost delta = " + event.getDeltaY());
 
         // Post events aren't cancellable, but that's okay.
-        Main.onMouseScrolled(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getDeltaY());
+        Main.onMouseScrolled(event.getScreen(), event.getDeltaY());
     }
 
     @SubscribeEvent
@@ -84,7 +84,7 @@ public class MouseTweaksForge {
 
         MouseButton button = MouseButton.fromEventButton(event.getMouseButton());
         if (button != null) {
-            if (Main.onMouseDrag(event.getScreen(), event.getMouseX(), event.getMouseY(), button))
+            if (Main.onMouseDrag(event.getScreen(), button))
                 return true;
         }
 

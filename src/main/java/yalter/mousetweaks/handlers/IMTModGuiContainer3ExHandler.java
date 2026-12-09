@@ -1,5 +1,6 @@
 package yalter.mousetweaks.handlers;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import yalter.mousetweaks.IGuiScreenHandler;
@@ -31,8 +32,8 @@ public class IMTModGuiContainer3ExHandler implements IGuiScreenHandler {
     }
 
     @Override
-    public Slot getSlotUnderMouse(double mouseX, double mouseY) {
-        return modGuiContainer.MT_getSlotUnderMouse(mouseX, mouseY);
+    public SlotWidget getHoveredSlot() {
+        return modGuiContainer.MT_getHoveredSlot();
     }
 
     @Override

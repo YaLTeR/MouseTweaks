@@ -41,16 +41,8 @@ public class GuiContainerHandler implements IGuiScreenHandler {
     }
 
     @Override
-    public Slot getSlotUnderMouse(double mouseX, double mouseY) {
-        // Matches AbstractContainerScreen.getHoveredSlot()
-        for (SlotGroup group : screenAccessor.mousetweaks$getSlotGroups()) {
-            for (SlotWidget widget : group.children()) {
-                if (widget.isMouseOver(mouseX, mouseY))
-                    return widget.slot();
-            }
-        }
-
-        return null;
+    public SlotWidget getHoveredSlot() {
+        return screenAccessor.mousetweaks$invokeGetHoveredSlot();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package yalter.mousetweaks.api;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
@@ -32,14 +33,12 @@ public interface IMTModGuiContainer3Ex {
     List<Slot> MT_getSlots();
 
     /**
-     * Returns the Slot located under the given mouse coordinates, or null if no Slot is selected. For vanilla
-     * containers it is this.findSlot().
+     * Returns the hovered slot widget, or null if no slot is hovered.
+     * For vanilla containers, it is {@code this.getHoveredSlot()}.
      *
-     * @param mouseX Mouse X.
-     * @param mouseY Mouse Y.
-     * @return Slot that is located under the mouse, or null if no Slot it currently under the mouse.
+     * @return The hovered slot widget, or null if none is hovered.
      */
-    Slot MT_getSlotUnderMouse(double mouseX, double mouseY);
+    SlotWidget MT_getHoveredSlot();
 
     /**
      * Return true if the given Slot behaves like the vanilla crafting output slots (inside the crafting table,

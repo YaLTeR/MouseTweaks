@@ -1,7 +1,9 @@
 package yalter.mousetweaks;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -92,18 +94,16 @@ public class Main {
      * Call when a mouse button is clicked.
      *
      * @param screen The screen for this event.
-     * @param x      Mouse X.
-     * @param y      Mouse Y.
      * @param button The button that was clicked.
      * @return True if the event was handled and should be cancelled.
      */
-    public static boolean onMouseClicked(Screen screen, double x, double y, MouseButton button) {
+    public static boolean onMouseClicked(Screen screen, MouseButton button) {
         updateScreen(screen);
         if (handler == null)
             return false;
 
         // Store the currently selected slot.
-        oldSelectedSlot = handler.getSlotUnderMouse(x, y);
+        oldSelectedSlot = Optionull.map(handler.getHoveredSlot(), SlotWidget::slot);
 
         // Stack that the player is currently "holding" on the mouse cursor.
         ItemStack stackOnMouse = mc.player.containerMenu.getCarried();
@@ -173,12 +173,10 @@ public class Main {
      * Call when a mouse button is released.
      *
      * @param screen The screen for this event.
-     * @param x      Mouse X.
-     * @param y      Mouse Y.
      * @param button The button that was released.
      * @return True if the event was handled and should be cancelled.
      */
-    public static boolean onMouseReleased(Screen screen, double x, double y, MouseButton button) {
+    public static boolean onMouseReleased(Screen screen, MouseButton button) {
         updateScreen(screen);
         if (handler == null)
             return false;
@@ -196,17 +194,15 @@ public class Main {
      * Call when the mouse is dragged.
      *
      * @param screen The screen for this event.
-     * @param x      New mouse X.
-     * @param y      New mouse Y.
      * @param button Currently active button.
      * @return True if the event was handled and should be cancelled.
      */
-    public static boolean onMouseDrag(Screen screen, double x, double y, MouseButton button) {
+    public static boolean onMouseDrag(Screen screen, MouseButton button) {
         updateScreen(screen);
         if (handler == null)
             return false;
 
-        Slot selectedSlot = handler.getSlotUnderMouse(x, y);
+        Slot selectedSlot = Optionull.map(handler.getHoveredSlot(), SlotWidget::slot);
 
         // If the mouse hasn't moved to a new slot, we don't need to do anything.
         if (selectedSlot == oldSelectedSlot)
@@ -297,19 +293,17 @@ public class Main {
      * Call when a scroll is registered.
      *
      * @param screen      The screen for this event.
-     * @param x           Mouse X.
-     * @param y           Mouse Y.
      * @param scrollDelta The scroll delta.
      * @return True if the event was handled by Mouse Tweaks.
      */
-    public static boolean onMouseScrolled(Screen screen, double x, double y, double scrollDelta) {
+    public static boolean onMouseScrolled(Screen screen, double scrollDelta) {
         updateScreen(screen);
         // Check if the wheel tweak is disabled.
         if (handler == null || disableWheelForThisContainer || !config.wheelTweak)
             return false;
 
         // Check if the scroll is above a non-ignored slot.
-        Slot selectedSlot = handler.getSlotUnderMouse(x, y);
+        Slot selectedSlot = Optionull.map(handler.getHoveredSlot(), SlotWidget::slot);
         if (selectedSlot == null || handler.isIgnored(selectedSlot))
             return false;
 
