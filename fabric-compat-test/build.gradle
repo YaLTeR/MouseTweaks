@@ -1,7 +1,7 @@
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
 
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(project.modJavaVersion)

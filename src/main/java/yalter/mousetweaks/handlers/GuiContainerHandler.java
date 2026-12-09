@@ -2,6 +2,8 @@ package yalter.mousetweaks.handlers;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.*;
 import yalter.mousetweaks.IGuiScreenHandler;
@@ -40,7 +42,15 @@ public class GuiContainerHandler implements IGuiScreenHandler {
 
     @Override
     public Slot getSlotUnderMouse(double mouseX, double mouseY) {
-        return screenAccessor.mousetweaks$invokeGetHoveredSlot(mouseX, mouseY);
+        // Matches AbstractContainerScreen.getHoveredSlot()
+        for (SlotGroup group : screenAccessor.mousetweaks$getSlotGroups()) {
+            for (SlotWidget widget : group.children()) {
+                if (widget.isMouseOver(mouseX, mouseY))
+                    return widget.slot();
+            }
+        }
+
+        return null;
     }
 
     @Override
@@ -57,12 +67,16 @@ public class GuiContainerHandler implements IGuiScreenHandler {
 
     @Override
     public void clickSlot(Slot slot, MouseButton mouseButton, boolean shiftPressed) {
-        screenAccessor.mousetweaks$invokeSlotClicked(
-                slot,
-                slot.index,
-                mouseButton.getValue(),
-                shiftPressed ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP
-        );
+        for (SlotGroup group : screenAccessor.mousetweaks$getSlotGroups()) {
+            for (SlotWidget widget : group.children()) {
+                if (widget.slot() == slot) {
+                    screenAccessor.mousetweaks$invokeSlotClicked(
+                            widget, slot.index, mouseButton.getValue(),
+                            shiftPressed ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP);
+                    return;
+                }
+            }
+        }
     }
 
     @Override
