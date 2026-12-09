@@ -57,7 +57,8 @@ public class GuiContainerHandler implements IGuiScreenHandler {
     public boolean disableRMBDraggingFunctionality() {
         screenAccessor.mousetweaks$setSkipNextRelease(true);
 
-        if (screenAccessor.mousetweaks$getIsQuickCrafting() && screenAccessor.mousetweaks$getQuickCraftingButton() == InputConstants.MOUSE_BUTTON_RIGHT) {
+        // The button number comes from AbstractContainerScreen.getContainerClickButton().
+        if (screenAccessor.mousetweaks$getIsQuickCrafting() && screenAccessor.mousetweaks$getQuickCraftingButton() == 1) {
             screenAccessor.mousetweaks$setIsQuickCrafting(false);
             return true;
         }

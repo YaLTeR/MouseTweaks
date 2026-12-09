@@ -66,7 +66,7 @@ public interface IMTModGuiContainer3Ex {
      * <pre>
      * this.skipNextRelease = true;
      *
-     * if (this.isQuickCrafting && this.quickCraftingButton == InputConstants.MOUSE_BUTTON_RIGHT) {
+     * if (this.isQuickCrafting && this.quickCraftingButton == 1) {
      *     this.isQuickCrafting = false;
      *     return true;
      * }
