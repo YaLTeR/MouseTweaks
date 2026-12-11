@@ -99,7 +99,7 @@ public class Main {
      */
     public static boolean onMouseClicked(Screen screen, MouseButton button) {
         updateScreen(screen);
-        if (handler == null)
+        if (handler == null || ServerFeatureControl.isMouseDisabled())
             return false;
 
         // Store the currently selected slot.
@@ -178,7 +178,7 @@ public class Main {
      */
     public static boolean onMouseReleased(Screen screen, MouseButton button) {
         updateScreen(screen);
-        if (handler == null)
+        if (handler == null || ServerFeatureControl.isMouseDisabled())
             return false;
 
         // Reset the flags.
@@ -199,7 +199,7 @@ public class Main {
      */
     public static boolean onMouseDrag(Screen screen, MouseButton button) {
         updateScreen(screen);
-        if (handler == null)
+        if (handler == null || ServerFeatureControl.isMouseDisabled())
             return false;
 
         Slot selectedSlot = Optionull.map(handler.getHoveredSlot(), SlotWidget::slot);
