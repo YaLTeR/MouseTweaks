@@ -1,0 +1,19 @@
+{
+  "mousetweaks.config.title": "鼠标手势选项",
+  "mousetweaks.config.rmb_tweak": "右键手势",
+  "mousetweaks.config.wheel_tweak": "滚轮手势",
+  "mousetweaks.config.lmb_tweak_with_item": "左键手势（手持物品）",
+  "mousetweaks.config.lmb_tweak_without_item": "左键手势（未持物品）",
+  "mousetweaks.config.wheel_search_order": "滚轮手势搜索顺序",
+  "mousetweaks.config.wheel_search_order.first_to_last": "从前往后",
+  "mousetweaks.config.wheel_search_order.last_to_first": "从后往前",
+  "mousetweaks.config.scroll_direction": "滚轮方向",
+  "mousetweaks.config.scroll_direction.normal": "向下推入，向上拉出",
+  "mousetweaks.config.scroll_direction.inverted": "向上推入，向下拉出",
+  "mousetweaks.config.scroll_direction.inventory_position_aware": "根据物品栏位置自动判断",
+  "mousetweaks.config.scroll_direction.inventory_position_aware_inverted": "根据物品栏位置自动判断（反向）",
+  "mousetweaks.config.scroll_scaling": "滚轮缩放",
+  "mousetweaks.config.scroll_scaling.proportional": "多次滚动移动多个物品",
+  "mousetweaks.config.scroll_scaling.always_one": "始终只移动一个物品（macOS 兼容）",
+  "mousetweaks.config.debug_mode": "调试模式"
+}
