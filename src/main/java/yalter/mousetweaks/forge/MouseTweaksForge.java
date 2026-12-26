@@ -1,13 +1,12 @@
 package yalter.mousetweaks.forge;
 
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
 import net.minecraftforge.client.event.ScreenEvent.MouseButtonPressed;
 import net.minecraftforge.client.event.ScreenEvent.MouseButtonReleased;
 import net.minecraftforge.client.event.ScreenEvent.MouseDragged;
 import net.minecraftforge.client.event.ScreenEvent.MouseScrolled;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
-import net.minecraftforge.eventbus.api.bus.EventBus;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -19,7 +18,7 @@ import java.lang.invoke.MethodHandles;
 
 @Mod(Constants.MOD_ID)
 public class MouseTweaksForge {
-    public MouseTweaksForge() {
+    public MouseTweaksForge(FMLJavaModLoadingContext context) {
         if (FMLEnvironment.dist != Dist.CLIENT) {
             Logger.Log("Disabled because not running on the client.");
             return;
@@ -27,7 +26,7 @@ public class MouseTweaksForge {
 
         BusGroup.DEFAULT.register(MethodHandles.lookup(), this);
 
-        MinecraftForge.registerConfigScreen(ConfigScreen::new);
+        context.registerExtensionPoint(ConfigScreenFactory.class, () -> new ConfigScreenFactory(ConfigScreen::new));
     }
 
     @Mod.EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
