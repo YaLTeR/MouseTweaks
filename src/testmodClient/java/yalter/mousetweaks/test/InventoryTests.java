@@ -9,6 +9,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import yalter.mousetweaks.mixin.AbstractContainerScreenAccessor;
+import yalter.mousetweaks.Main;
 
 import static yalter.mousetweaks.test.InventoryTestHelper.*;
 
@@ -796,5 +797,260 @@ class InventoryTests {
         assertSlotContains(outputSlot, Items.IRON_INGOT, 2);
 
         closeScreen();
+    }
+
+    // ---- Shift+RMB drag transfer ----
+
+    /**
+     * The option is read from the config file whenever a screen opens, so save it rather than only setting the field.
+     */
+    private void setShiftRmbDragTransfer(boolean enabled) {
+        // closeScreen() only clears the screen, so make sure no container from a previous test is still open.
+        context.runOnClient(mc -> mc.player.closeContainer());
+        context.waitTicks(2);
+        context.runOnClient(mc -> {
+            if (originalShiftRmbDragTransfer == null)
+                originalShiftRmbDragTransfer = Main.config.shiftRmbDragTransfer;
+            Main.config.shiftRmbDragTransfer = enabled;
+            Main.config.save();
+        });
+    }
+
+    private Boolean originalShiftRmbDragTransfer = null;
+
+    /**
+     * Restores the option and game mode changed by the Shift+RMB drag tests, even if one of them failed.
+     */
+    void cleanUpShiftRmbDragTests() {
+        closeScreen();
+        world.getServer().runCommand("gamemode survival @p");
+        if (originalShiftRmbDragTransfer != null)
+            setShiftRmbDragTransfer(originalShiftRmbDragTransfer);
+    }
+
+    /**
+     * Counts an item over every slot of the open menu that belongs to the player inventory.
+     */
+    private int countInPlayerInventory(Item item) {
+        return context.computeOnClient(mc -> screen.getMenu().slots.stream()
+                .filter(s -> s.container == mc.player.getInventory() && s.getItem().is(item))
+                .mapToInt(s -> s.getItem().getCount())
+                .sum());
+    }
+
+    private int countAllInPlayerInventory() {
+        return context.computeOnClient(mc -> screen.getMenu().slots.stream()
+                .filter(s -> s.container == mc.player.getInventory())
+                .mapToInt(s -> s.getItem().getCount())
+                .sum());
+    }
+
+    /**
+     * Tests Shift+RMB drag with an empty cursor: every non-empty slot entered is shift-clicked.
+     */
+    void testShiftRmbDragTransfer() {
+        setShiftRmbDragTransfer(true);
+        world.getServer().runCommand("clear @p");
+        world.getServer().runCommand("item replace entity @p inventory.0 with minecraft:dirt 16");
+        world.getServer().runCommand("item replace entity @p inventory.1 with minecraft:cobblestone 16");
+        world.getServer().runCommand("item replace entity @p inventory.2 with minecraft:dirt 16");
+        context.waitTick();
+
+        openPlayerInventory();
+        TestInput input = context.getInput();
+
+        Slot invSlot0 = getSlot(9);
+        Slot invSlot1 = getSlot(10);
+        Slot invSlot2 = getSlot(11);
+        Slot hotbarSlot0 = getSlot(36);
+
+        // Press on an empty slot, since the slot under the initial press is left to vanilla handling.
+        input.holdShift();
+        setCursorTo(hotbarSlot0);
+        input.holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTick();
+        assertCarriedEmpty();
+
+        setCursorTo(invSlot0);
+        setCursorTo(invSlot1);
+        setCursorTo(invSlot2);
+
+        input.releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        input.releaseShift();
+        context.waitTick();
+
+        assertSlotEmpty(invSlot0);
+        assertSlotEmpty(invSlot1);
+        assertSlotEmpty(invSlot2);
+        // The items must have arrived in the hotbar, not just left the slots.
+        if (countInPlayerInventory(Items.DIRT) != 32 || countInPlayerInventory(Items.COBBLESTONE) != 16)
+            throw new AssertionError("Expected 32 dirt and 16 cobblestone in the inventory");
+        assertSlotContains(getSlot(36), Items.DIRT, 32);
+        assertSlotContains(getSlot(37), Items.COBBLESTONE, 16);
+        assertCarriedEmpty();
+
+        closeScreen();
+    }
+
+    /**
+     * Without Shift held, or with the option off, the drag must not move anything.
+     */
+    void testShiftRmbDragTransferNotTriggered() {
+        world.getServer().runCommand("clear @p");
+        world.getServer().runCommand("item replace entity @p inventory.0 with minecraft:dirt 16");
+        world.getServer().runCommand("item replace entity @p inventory.1 with minecraft:cobblestone 16");
+        context.waitTick();
+
+        for (boolean optionEnabled : new boolean[]{true, false}) {
+            setShiftRmbDragTransfer(optionEnabled);
+            openPlayerInventory();
+            TestInput input = context.getInput();
+
+            Slot invSlot0 = getSlot(9);
+            Slot invSlot1 = getSlot(10);
+            Slot hotbarSlot0 = getSlot(36);
+
+            // Option on but Shift not held, then option off with Shift held.
+            if (!optionEnabled)
+                input.holdShift();
+
+            setCursorTo(hotbarSlot0);
+            input.holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTick();
+            setCursorTo(invSlot0);
+            setCursorTo(invSlot1);
+            input.releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            if (!optionEnabled)
+                input.releaseShift();
+            context.waitTick();
+
+            assertSlotContains(invSlot0, Items.DIRT, 16);
+            assertSlotContains(invSlot1, Items.COBBLESTONE, 16);
+            assertCarriedEmpty();
+
+            closeScreen();
+        }
+
+        setShiftRmbDragTransfer(true);
+    }
+
+    /**
+     * A press that does not start on a slot (e.g. on a screen control or empty space) must not arm the transfer.
+     */
+    void testShiftRmbDragTransferRequiresSlotPress() {
+        setShiftRmbDragTransfer(true);
+        world.getServer().runCommand("clear @p");
+        world.getServer().runCommand("item replace entity @p inventory.0 with minecraft:dirt 16");
+        context.waitTick();
+
+        openPlayerInventory();
+        TestInput input = context.getInput();
+        Slot invSlot0 = getSlot(9);
+
+        input.holdShift();
+        input.setCursorPos(2, 2);
+        context.waitTick();
+        input.holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTick();
+        setCursorTo(invSlot0);
+        input.releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        input.releaseShift();
+        context.waitTick();
+
+        assertSlotContains(invSlot0, Items.DIRT, 16);
+
+        closeScreen();
+    }
+
+    /**
+     * Output slots must be skipped, including ones MouseTweaks does not know as crafting outputs (stonecutter).
+     */
+    void testShiftRmbDragTransferSkipsOutputSlots() {
+        setShiftRmbDragTransfer(true);
+        world.getServer().runCommand("clear @p");
+        world.getServer().runCommand("item replace entity @p hotbar.0 with minecraft:stone 10");
+        context.waitTick();
+
+        placeAndOpenBlock("stonecutter");
+        TestInput input = context.getInput();
+
+        // Stonecutter slots: 0 input, 1 output, 2-28 player inventory, 29-37 hotbar.
+        Slot inputSlot = getSlot(0);
+        Slot outputSlot = getSlot(1);
+        Slot emptyInvSlot = getSlot(2);
+
+        leftClick(getSlot(29));
+        leftClick(inputSlot);
+        assertSlotContains(inputSlot, Items.STONE, 10);
+
+        // Select the first recipe so the output slot is populated.
+        context.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, 0));
+        context.waitTicks(2);
+        if (outputSlot.getItem().isEmpty())
+            throw new AssertionError("Expected the stonecutter to have an output");
+
+        input.holdShift();
+        setCursorTo(emptyInvSlot);
+        input.holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTick();
+        setCursorTo(outputSlot);
+        input.releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        input.releaseShift();
+        context.waitTick();
+
+        // Nothing was crafted: the input is untouched and the player inventory is still completely empty.
+        assertSlotContains(inputSlot, Items.STONE, 10);
+        assertSlotEmpty(emptyInvSlot);
+        if (countAllInPlayerInventory() != 0)
+            throw new AssertionError("Expected the player inventory to stay empty");
+        assertCarriedEmpty();
+
+        closeScreen();
+    }
+
+    /**
+     * On the creative screen quick-moving a hotbar stack deletes it, so the gesture must do nothing there.
+     */
+    void testShiftRmbDragTransferSkipsCreativeScreen() {
+        setShiftRmbDragTransfer(true);
+        world.getServer().runCommand("clear @p");
+        world.getServer().runCommand("gamemode creative @p");
+        world.getServer().runCommand("item replace entity @p hotbar.1 with minecraft:dirt 16");
+        world.getServer().runCommand("item replace entity @p hotbar.2 with minecraft:cobblestone 16");
+        context.waitTick();
+
+        openPlayerInventory();
+        TestInput input = context.getInput();
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
+            throw new AssertionError("Expected the creative inventory screen but got " + screen.getClass().getName());
+
+        // Hotbar slots of the creative screen are the menu slots backed by the player inventory.
+        Slot hotbar0 = getCreativeHotbarSlot(0);
+        Slot hotbar1 = getCreativeHotbarSlot(1);
+        Slot hotbar2 = getCreativeHotbarSlot(2);
+
+        input.holdShift();
+        setCursorTo(hotbar0);
+        input.holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTick();
+        setCursorTo(hotbar1);
+        setCursorTo(hotbar2);
+        input.releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        input.releaseShift();
+        context.waitTick();
+
+        assertSlotContains(hotbar1, Items.DIRT, 16);
+        assertSlotContains(hotbar2, Items.COBBLESTONE, 16);
+
+        closeScreen();
+        world.getServer().runCommand("gamemode survival @p");
+        context.waitTick();
+    }
+
+    private Slot getCreativeHotbarSlot(int hotbarIndex) {
+        return context.computeOnClient(mc -> screen.getMenu().slots.stream()
+                .filter(s -> s.container == mc.player.getInventory() && s.getContainerSlot() == hotbarIndex)
+                .findFirst()
+                .orElseThrow());
     }
 }
